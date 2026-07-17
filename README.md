@@ -1,123 +1,123 @@
-# AI-Powered Email Management: Web Application and Browser Extension <img src="https://github.com/user-attachments/assets/671fc71c-3d65-4a2b-afca-8157b6bb2651" alt="Icon" width="20" height="20" style="border-radius: 50%;">
+# Email Reply Assistant ✉️
 
-
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/70488be6-5b5c-4d4e-9329-b6f3becb0d11" alt="Image" style="width:50%; height:auto;">
-</p>
-
-
-
-[![Java Version](https://img.shields.io/badge/Java-17%2B-blue?style=flat-square)](https://www.java.com/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2%2B-brightgreen?style=flat-square)](https://spring.io/projects/spring-boot)
-[![API](https://img.shields.io/badge/API-RESTful-yellow?style=flat-square)](https://en.wikipedia.org/wiki/Representational_state_transfer)
-[![React](https://img.shields.io/badge/Frontend-React-61DAFB?style=flat-square)](https://reactjs.org/)
-[![Extensions](https://img.shields.io/badge/Extensions-Custom-orange?style=flat-square)](https://developer.chrome.com/docs/extensions)
-[![Build Status](https://img.shields.io/badge/Build-Passing-pink?style=flat-square)](https://github.com/18-RAJAT/SpringAI-InboxAssistant/actions)
-[![Code Style](https://img.shields.io/badge/Code%20Style-Checkstyle-darkblue?style=flat-square)](https://checkstyle.sourceforge.io/)
-
-
-
-
-An intelligent email management system powered by Spring Boot and AI that helps you handle your inbox more efficiently through automated categorization, smart responses, and email analysis.
+An AI-powered Gmail reply generator — a Spring Boot backend integrated with Google's Gemini API, paired with a Chrome extension that injects an "AI Reply" button directly into Gmail's compose window.
 
 ## Features ✨
 
-- **AI-Powered Email Responses**: Automatically generate context-aware email replies
-- **Smart Categorization**: Automatically classify emails into categories (Important, Spam, Social, etc.)
-- **Email Summarization**: Get concise summaries of long email threads
-- **Sentiment Analysis**: Detect the emotional tone of incoming emails
-- **Follow-up Reminders**: Automatic reminders for important unanswered emails
-- **Template Suggestions**: AI-generated email templates for common responses
+- **AI-generated email replies** — one click inside Gmail generates a context-aware reply based on the email you're viewing
+- **Tone selector** — choose from professional, friendly, formal, casual, enthusiastic, empathetic, direct, or diplomatic
+- **Accept / Reject flow** — review the AI-generated reply before it's inserted into your compose box
+- **Character counter** — tracks reply length live as you type or after generation
 
 ## Tech Stack 🛠️
 
-- **Backend**: Spring Boot 3.2
-- **AI Integration**: Spring AI
-- **Email Processing**: JavaMail API
-- - **Natural Language Processing**: [![Gemini](https://img.shields.io/badge/Google%20Gemini-AI-orange?style=flat)](https://ai.google/get-started/gemini-ecosystem/)
-- **Database**:
-  - Development: [![H2 Database](https://img.shields.io/badge/Database-H2-brown?style=flat-square&logo=h2)](https://www.h2database.com/)
-  - Production: [![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-336791?style=flat-square&logo=postgresql)](https://www.postgresql.org/)
-- - **API Documentation**: [![Gemini API](https://img.shields.io/badge/Google%20Gemini-API-purple?style=flat)](https://ai.google.dev/gemini-api/docs)
+- **Backend**: Spring Boot 3.4
+- **AI Integration**: Google Gemini API (`gemini-3.5-flash`)
+- **HTTP Client**: Spring WebFlux `WebClient`
+- **Frontend**: Chrome Extension (Manifest V3) — vanilla JavaScript content script
 - **Build Tool**: Maven
 
 ## Prerequisites 📋
 
-- [![Java Version](https://img.shields.io/badge/Java-17%2B-blue?style=flat-square)](https://www.java.com/)
-- [![Maven Version](https://img.shields.io/badge/Maven-3.9%2B-C71A36?style=flat-square)](https://maven.apache.org/)
-- [![Gemini API Key](https://img.shields.io/badge/Google_Gemini-API_Key-FF6F00?style=flat-square)](https://ai.google.dev/gemini-api/docs/api-key)
-- [![Email Account Credentials](https://img.shields.io/badge/Email_Account-Credentials-0078D4?style=flat-square)](https://support.google.com/mail/answer/7126229?hl=en)
+- Java 21+
+- Maven 3.9+
+- A Google Gemini API key — [get one here](https://ai.google.dev/gemini-api/docs/api-key)
+- Google Chrome (for loading the extension)
 
+## Project Structure 📁
 
-## System Design 📊
-![System Design](https://github.com/user-attachments/assets/62ead8dd-838a-4b16-a037-a9a72d8b1cd0)
+```
+email-generator/
+├── src/main/java/com/email/writer/app/
+│   ├── EmailGeneratorController.java   # REST endpoint
+│   ├── EmailGeneratorService.java      # Gemini API integration
+│   ├── EmailRequest.java               # Request DTO
+│   └── CorsConfig.java                 # Allows the Chrome extension to call the backend
+├── src/main/resources/
+│   └── application.properties
+└── email-reply-extension/
+    ├── manifest.json
+    ├── content.js                      # Injects the AI Reply button into Gmail
+    └── content.css
+```
 
 ## Installation & Setup ⚙️
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/18-RAJAT/SpringAI-InboxAssistant.git
-   cd SpringAI-InboxAssistant
-   ```
+### 1. Clone the repository
+```bash
+git clone https://github.com/Sushmachaudhary700/email-reply-assistant.git
+cd email-reply-assistant
+```
 
-2. **Build the project**:
-   ```bash
-   mvn clean install
-   ```
+### 2. Set environment variables
+This project reads your Gemini credentials from environment variables — **never hardcode them**.
 
-3. **Configure environment variables**:
-   - Create `application.yml` in `src/main/resources/`:
-   ```yaml
-   spring:
-      spring.application.name=email-writer
-      gemini.api.url=${GEMINI_URL}
-      gemini.api.key=${GEMINI_KEY}
-      server.port=9191
+In IntelliJ: **Run → Edit Configurations → Environment variables**, add:
+```
+GEMINI_API_URL=https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent;GEMINI_API_KEY=your_actual_key_here
+```
 
-   ```
+Or, if running from the terminal:
+```bash
+export GEMINI_API_URL="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent"
+export GEMINI_API_KEY="your_actual_key_here"
+```
 
-4. **Start the application**:
-   ```bash
-   mvn spring-boot:run
-   ```
-5. **Access API documentation**:  
-   [![Swagger UI](https://img.shields.io/badge/Swagger%20UI-YourColorCode?style=for-the-badge)](https://swagger.io/tools/swagger-ui/)
-   [![OpenAPI Spec](https://img.shields.io/badge/OpenAPI%20Spec-85EA2D?style=for-the-badge)](https://swagger.io/specification/)
+`src/main/resources/application.properties` should contain only references, never real values:
+```properties
+spring.application.name=email-writer
+gemini.api.url=${GEMINI_API_URL}
+gemini.api.key=${GEMINI_API_KEY}
+server.port=9191
+```
 
+### 3. Build and run the backend
+```bash
+mvn clean install
+mvn spring-boot:run
+```
+The server starts on `http://localhost:9191`.
+
+### 4. Load the Chrome extension
+1. Open `chrome://extensions`
+2. Enable **Developer mode** (top-right toggle)
+3. Click **Load unpacked** and select the `email-reply-extension` folder
+4. Copy the **Extension ID** shown on the loaded extension's card
+
+### 5. Update CORS with your Extension ID
+In `CorsConfig.java`, replace the placeholder with your own extension ID:
+```java
+registry.addMapping("/api/**")
+    .allowedOrigins("chrome-extension://YOUR_EXTENSION_ID")
+    .allowedMethods("GET", "POST");
+```
+Restart the backend after this change.
+
+### 6. Try it out
+Open Gmail, click **Reply** on any email, and look for the **AI Reply** button above the compose box.
 
 ## Example API Request 🚀
 
 ```bash
 curl -X POST "http://localhost:9191/api/email/generate" \
--H "Content-Type: application/json" \
--d '{
-  "emailContent": "Hi, I'm following up on our meeting last week. When can we expect the project deliverables?",
-  "tone": "professional"
-}'
+  -H "Content-Type: application/json" \
+  -d '{
+    "emailContent": "Hi, can we reschedule tomorrow'\''s meeting to 3pm?",
+    "tone": "formal"
+  }'
 ```
 
-## Key API Endpoints 📡
+## API Endpoint 📡
 
 | Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/email/generate` | POST | Generate AI-powered email responses |
-| `/api/email/categorize` | POST | Categorize incoming emails |
-| `/api/email/summarize` | POST | Summarize email threads |
-| `/api/email/analyze-sentiment` | POST | Perform sentiment analysis on email content |
-| `/api/email/schedule-followup` | POST | Schedule follow-up reminders |
+|---|---|---|
+| `/api/email/generate` | POST | Generates an AI-powered email reply from `emailContent` and `tone` |
 
-## Contributing 🤝
+## Notes 📝
 
-Contributions are welcome! Please follow these steps:
+- Google periodically deprecates older Gemini model names — if you get a `404` from the Gemini endpoint, check [currently available models](https://ai.google.dev/gemini-api/docs/models) and update `GEMINI_API_URL` accordingly.
+- Gmail's DOM structure changes over time; if the AI Reply button stops appearing, the selectors in `content.js` (`findComposeToolbar`, `getEmailContent`) may need updating.
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/your-feature`)
-3. Commit your changes (`git commit -m 'Add some feature'`)
-4. Push to the branch (`git push origin feature/your-feature`)
-5. Open a Pull Request
+## License
 
-## Acknowledgements 😇
-
-- Spring AI team for the amazing AI integration capabilities
-- Gemini for their powerful language models
-- The Spring Boot community for continuous support and improvements
+This project is for personal/educational use.
