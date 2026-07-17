@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 @CrossOrigin(origins="*")
 public class EmailGeneratorController {
     private final EmailGeneratorService emailGeneratorService;
-    @PostMapping("/generate")
+  @PostMapping("/generate")
     public ResponseEntity<String>generateEmail(@RequestBody EmailRequest emailRequest)
     {
         String response=emailGeneratorService.generateEmailReply(emailRequest);
